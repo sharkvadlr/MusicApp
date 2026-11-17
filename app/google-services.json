@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "58185110576-ama0v104u5n2acu52clternns7t777js.apps.googleusercontent.com",
+          "client_id": "58185110576-0c0sq5iakb2u9nojrakdmaami89s5bp9.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.music_app",
-            "certificate_hash": "e22f8bf5a19ee7b9ccca9ed688c726730f29f770"
+            "certificate_hash": "28b700640d04dd5ce4782e9105f8c24129cad1d9"
           }
         },
         {

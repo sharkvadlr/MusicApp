@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etPassword : EditText
     private lateinit var btnIngresar : Button
     private lateinit var dbHelper: DatabaseHelper
+    private lateinit var tvCrearCuenta : TextView
 
     //Crear objetos para el funcionamiento con Google
     private lateinit var auth: FirebaseAuth
@@ -40,8 +41,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        val tvCrearCuenta = findViewById<TextView>(R.id.tvCrearCuenta)
-
+        tvCrearCuenta = findViewById(R.id.tvCrearCuenta)
         etCorreo = findViewById(R.id.etCorreo)
         etPassword = findViewById(R.id.etPass)
         btnIngresar =  findViewById(R.id.btnIngresar)
