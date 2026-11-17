@@ -12,11 +12,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.music_app.model.Album
 import com.example.music_app.model.ITunesResponse
 import com.example.music_app.network.RetrofitClient
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -28,6 +33,8 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var contenedorRap : LinearLayout
     private lateinit var contenedorArtista : LinearLayout
     private lateinit var bottomNavigation : BottomNavigationView
+    private lateinit var auth: FirebaseAuth
+    private lateinit var credentialManager: CredentialManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +46,9 @@ class HomeActivity : AppCompatActivity() {
         contenedorIndie = findViewById(R.id.contenedorIndie)
         contenedorRap = findViewById(R.id.contenedorRap)
         contenedorArtista = findViewById(R.id.contenedorArtista)
+
+        auth = FirebaseAuth.getInstance()
+        credentialManager = CredentialManager.create(this)
 
         menuNavegacion()
 
@@ -167,10 +177,39 @@ class HomeActivity : AppCompatActivity() {
                     true
                 }
 
+                R.id.nav_salir -> {
+                    cerrarSesionGoogle()
+                    true
+                }
+
                 else -> false
             }
 
         }
+    }
+
+    // METODO PARA CERRAR SESION
+    private fun cerrarSesionGoogle(){
+        auth.signOut()
+        lifecycleScope.launch {
+
+            try {
+                credentialManager.clearCredentialState(
+                    ClearCredentialStateRequest()
+                )
+
+            }catch (e : Exception){
+                Toast.makeText(this@HomeActivity, "Error al cerrar sesion", Toast.LENGTH_SHORT).show()
+            }
+
+            val intent = Intent(this@HomeActivity, MainActivity::class.java)
+
+            //Configurar el Intent para que inicie la aplicacion desde cero
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+
+        }
+
     }
 
 }
