@@ -1,5 +1,9 @@
 package com.example.music_app
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -7,12 +11,22 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
 
 class DetailsActivity : AppCompatActivity() {
+    //para las notificaciones
+    companion object{
+        private const val CANAL_ID = "canal_general"
+        private const val NOTIFICACION_ID = 1
+        private const val CODIGO_PERMISO = 100
+    }
 
     private lateinit var imgPortadaDetalle : ImageView
     private lateinit var btnFavorito : ImageButton
@@ -34,6 +48,7 @@ class DetailsActivity : AppCompatActivity() {
         tvAlbumDetalle= findViewById(R.id.tvAlbumDetalle)
         db = DatabaseHelper(this)
         mostrarInformacionAlbum()
+        crearCanalNoti()
     }
 
     // MÉTODO PARA MOSTRAR LA INFORMACION DE UN ALBUM
@@ -108,6 +123,64 @@ class DetailsActivity : AppCompatActivity() {
             }
 
         }
+    }
+
+    //METODO PARA CREAR CANAL DE NOTIFICACIONES
+    private fun crearCanalNoti(){
+
+        //Evaluar el permiso del usuario para manejar notificaciones
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O){
+
+            val canal = NotificationChannel(
+                com.example.music_app.DetailsActivity.Companion.CANAL_ID,
+                "Notificaciones generales",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+
+            canal.description = "Canal de enío de notificaciones sobre la BD"
+
+            //Indicar el uso de notificaciones
+            val adminNotificaciones = getSystemService(NotificationManager::class.java)
+
+            adminNotificaciones.createNotificationChannel(canal)
+        }
+    }
+
+    //METODO PARA MOSTRAR LA NOTIFICCION
+    private fun mostrarNoti(){
+
+        //VERIFICAR LOS PERMISOS SELECCIONADOS POR EL USUARIO
+        //Si el usuario no ha dado ermiso de enviar notificaciones
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ){
+
+            //Volver a pedir permiso al usuario
+            ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                com.example.music_app.DetailsActivity.Companion.CODIGO_PERMISO
+            )
+            Toast.makeText(this, "Autoriza el envio de notificaciones", Toast.LENGTH_SHORT).show()
+
+            return
+        }
+
+        val notificacion = NotificationCompat.Builder(this,
+            com.example.music_app.DetailsActivity.Companion.CANAL_ID
+        )
+            .setSmallIcon(R.drawable.baseline_email_24)
+            .setContentTitle("Music-App")
+            .setContentText("Un album fue añadido a la base de datos")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+
+        NotificationManagerCompat
+            .from(this)
+            .notify(
+                com.example.music_app.DetailsActivity.Companion.NOTIFICACION_ID,
+                notificacion
+            )
     }
 
 

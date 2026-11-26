@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.example.music_app.model.Album
+import com.example.music_app.model.AlbumFavorito
 import kotlin.contracts.Returns
 
 // Crear clase DatabaseHelper que hereda de la clase SQLite
@@ -178,6 +179,48 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         val existe = cursor.moveToFirst()
         cursor.close()
         return existe
+    }
+
+    //METODO PARA LA CONSULTA DE ALBUMES FAVORITOS
+    fun obtenerAlbumesFavoritos(): List<AlbumFavorito>{
+        val listaFavoritos = mutableListOf<AlbumFavorito>()
+        val db = readableDatabase
+
+        val query_sql = """
+            SELECT
+            ${com.example.music_app.DatabaseHelper.Companion.COL_ALBUM_ID},
+            ${com.example.music_app.DatabaseHelper.Companion.COL_NOMBRE_ALBUM},
+            ${com.example.music_app.DatabaseHelper.Companion.COL_ARTISTA},
+            ${com.example.music_app.DatabaseHelper.Companion.COL_GENERO},
+            ${com.example.music_app.DatabaseHelper.Companion.COL_CANCIONES},
+            ${com.example.music_app.DatabaseHelper.Companion.COL_FECHA},
+            ${com.example.music_app.DatabaseHelper.Companion.COL_IMAGEN}
+            FROM ${com.example.music_app.DatabaseHelper.Companion.TABLE_FAVORITOS}
+            ORDER BY $COL_ID_FAVORITO DESC
+        """.trimIndent()
+
+        val cursor = db.rawQuery(query_sql, null)
+
+        if(cursor.moveToFirst()){
+
+            //Ciclo que permite recorrer toda la consulta a la tabla y guardar en la lista mutalble
+            do {
+                val album = AlbumFavorito(
+                    albumId = cursor.getLong(0),
+                    nombreAlbum = cursor.getString(1)?: "Album Desconocido",
+                    artista = cursor.getString(2)?: "Artista Desconocido",
+                    genero = cursor.getString(3)?: "Genero Desconocido",
+                    canciones = cursor.getInt(4),
+                    fecha = cursor.getString(5)?: "",
+                    imagen = cursor.getString(6)?: ""
+                )
+                listaFavoritos.add(album)
+            }while (cursor.moveToNext())
+
+            cursor.close()
+
+        }
+        return  listaFavoritos
     }
 
 }
